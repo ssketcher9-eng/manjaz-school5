@@ -638,6 +638,13 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
     .admin-review-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.admin-status-btn{border:0;border-radius:8px;padding:8px 11px;cursor:pointer;font-family:inherit}
     .admin-status-btn.approve{background:#dff4e5;color:#17663a}.admin-status-btn.revise{background:#fff0d5;color:#875500}
   `;
+  authStyle.textContent += `
+    .admin-work-details{margin-top:12px;border-top:1px solid #e7e7e7;padding-top:10px}
+    .admin-work-details summary{cursor:pointer;color:#51408a;font-weight:700;list-style-position:inside}
+    .admin-work-details dl{display:grid;grid-template-columns:minmax(105px,auto) 1fr;gap:7px 12px;margin:12px 0 0;line-height:1.7}
+    .admin-work-details dt{font-weight:700;color:#555}
+    .admin-work-details dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+`;
   document.head.appendChild(authStyle);
 
   document.body.insertAdjacentHTML(
@@ -1725,6 +1732,17 @@ $('#allWorks')?.addEventListener(
         </div>
         <small>${escapeHTML(work.submitter_name || 'غير محدد')} · ${escapeHTML(work.category || 'بدون تصنيف')}</small>
         <p>${escapeHTML(work.description || '')}</p>
+        <details class="admin-work-details">
+          <summary>عرض تفاصيل المنجز</summary>
+          <dl>
+            <dt>تاريخ التنفيذ</dt><dd>${escapeHTML(work.achievement_date || '—')}</dd>
+            <dt>الهدف</dt><dd>${escapeHTML(work.goal || '—')}</dd>
+            <dt>الأثر والنتائج</dt><dd>${escapeHTML(work.impact || '—')}</dd>
+            <dt>الفئة المستهدفة</dt><dd>${escapeHTML(work.audience || '—')}</dd>
+            <dt>الجهة المنفذة</dt><dd>${escapeHTML(work.entity || '—')}</dd>
+            <dt>القسم</dt><dd>${escapeHTML(work.department || '—')}</dd>
+          </dl>
+        </details>
       </article>`).join('') : '<div class="empty">لا توجد منجزات ضمن هذه الحالة.</div>';
 
     manager.innerHTML = `<h3>طلبات تعديل المنجزات</h3><p>المنجز الأصلي يبقى كما هو إلى أن تقبلي التعديل.</p><div class="admin-manager-list">${requestCards}</div>
