@@ -699,3 +699,66 @@ button:focus-visible,a:focus-visible{outline:3px solid #bd78f5!important;outline
 .edit-request-old,.edit-request-new{padding:5px 0;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
 .edit-request-old{color:#7b5560}
 .edit-request-new{color:#17663a}
+
+
+/* تصفية حالات المنجزات في لوحة الإدارة - عرض فقط */
+#admin .stats > div[data-admin-filter] {
+  cursor: pointer;
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+#admin .stats > div[data-admin-filter]:hover,
+#admin .stats > div[data-admin-filter]:focus-visible {
+  border-color: #4f9792;
+  box-shadow: 0 6px 18px rgba(18, 62, 85, .09);
+  outline: none;
+  transform: translateY(-2px);
+}
+.admin-status-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 16px 0 18px;
+}
+.admin-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.admin-filter-chip strong {
+  min-width: 24px;
+  padding: 2px 7px;
+  border-radius: 20px;
+  background: #eef4f3;
+  text-align: center;
+}
+.admin-filter-chip.active {
+  border-color: var(--teal);
+  background: #edf6f4;
+  color: #175d5a;
+  box-shadow: 0 2px 8px rgba(18, 62, 85, .06);
+}
+.admin-readonly-work .admin-readonly-work-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.admin-readonly-work .admin-readonly-work-heading h4 {
+  margin: 0;
+}
+.admin-readonly-work p {
+  margin: 10px 0 0;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.admin-filtered-works {
+  gap: 12px;
+}
