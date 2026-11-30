@@ -1753,6 +1753,8 @@ $('#allWorks')?.addEventListener(
               <option value="draft" ${work.status==='draft'?'selected':''}>غير معتمدة</option>
             </select>
           </label>
+          <button type="button" class="admin-work-action-btn approve" data-admin-approve="${escapeHTML(work.id)}">اعتماد المنجز</button>
+          <button type="button" class="admin-work-action-btn revise" data-admin-revise="${escapeHTML(work.id)}">إعادته للتعديل</button>
           <button type="button" class="admin-work-action-btn" data-admin-edit="${escapeHTML(work.id)}">تعديل المنجز</button>
           <button type="button" class="admin-work-action-btn danger" data-admin-delete="${escapeHTML(work.id)}">حذف المنجز</button>
         </div>
@@ -1800,6 +1802,20 @@ $('#allWorks')?.addEventListener(
     manager.querySelectorAll('[data-admin-status-change]').forEach(select => select.addEventListener('change', async () => {
       const { error } = await supabase.from('achievements').update({status:select.value,updated_at:new Date().toISOString()}).eq('id',select.dataset.adminStatusChange);
       if(error){ alert('تعذر تحديث الحالة: '+error.message); await loadWorks(); return; }
+      await loadWorks();
+    }));
+    manager.querySelectorAll('[data-admin-approve]').forEach(button => button.addEventListener('click', async () => {
+      if (!confirm('اعتماد هذا المنجز ونشره؟')) return;
+      button.disabled = true;
+      const { error } = await supabase.from('achievements').update({status:'published',updated_at:new Date().toISOString()}).eq('id',button.dataset.adminApprove);
+      if (error) { alert('تعذر اعتماد المنجز: ' + error.message); button.disabled = false; return; }
+      await loadWorks();
+    }));
+    manager.querySelectorAll('[data-admin-revise]').forEach(button => button.addEventListener('click', async () => {
+      if (!confirm('إعادة هذا المنجز إلى صاحبه لإجراء التعديل؟')) return;
+      button.disabled = true;
+      const { error } = await supabase.from('achievements').update({status:'needs_edit',updated_at:new Date().toISOString()}).eq('id',button.dataset.adminRevise);
+      if (error) { alert('تعذر إعادة المنجز للتعديل: ' + error.message); button.disabled = false; return; }
       await loadWorks();
     }));
     manager.querySelectorAll('[data-admin-edit]').forEach(button => button.addEventListener('click', () => {
