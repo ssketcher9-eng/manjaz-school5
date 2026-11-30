@@ -1738,13 +1738,13 @@ $('#allWorks')?.addEventListener(
         state.adminStatusFilter = card.dataset.adminFilter;
         renderAdminPanel();
       };
-      card.addEventListener('click', activate);
-      card.addEventListener('keydown', event => {
+      card.onclick = activate;
+      card.onkeydown = event => {
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
           activate();
         }
-      });
+      };
     });
     manager.querySelectorAll('[data-admin-filter]').forEach(button => {
       button.addEventListener('click', () => {
