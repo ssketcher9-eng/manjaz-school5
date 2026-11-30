@@ -18,6 +18,7 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
     profile: null,
     works: [],
     editRequests: [],
+    adminStatusFilter: 'all',
     targetSection: 'works'
   };
 
@@ -1673,11 +1674,20 @@ $('#allWorks')?.addEventListener(
     alert('تم قبول التعديل وتحديث بيانات المنجز الأصلي.');
   }
 
+  function adminStatusGroup(status) {
+    if (['published', 'approved'].includes(status)) return 'published';
+    if (['pending', 'under_review', null, undefined, ''].includes(status)) return 'pending';
+    if (status === 'needs_edit') return 'needs_edit';
+    if (status === 'rejected') return 'rejected';
+    return 'other';
+  }
+
   function renderAdminPanel() {
     const adminPage = $('#admin');
     if (!adminPage || state.role !== 'admin') return;
     let manager = $('#adminManager');
     if (!manager) { manager = document.createElement('div'); manager.id = 'adminManager'; manager.className = 'admin-manager'; adminPage.appendChild(manager); }
+
     const requestCards = state.editRequests.length ? state.editRequests.map(request => {
       const work = state.works.find(item => String(item.id) === String(request.achievement_id));
       if (!work) return '';
@@ -1688,25 +1698,49 @@ $('#allWorks')?.addEventListener(
         <div class="edit-request-diff">${diff.length ? diff.map(([label,key]) => `<div class="edit-request-field"><strong>${escapeHTML(label)}</strong><div class="edit-request-old">الحالي: ${escapeHTML(work[key] ?? '—')}</div><div class="edit-request-new">المقترح: ${escapeHTML(proposed[key] ?? '—')}</div></div>`).join('') : '<p>لا توجد اختلافات ظاهرة في الحقول النصية.</p>'}</div>
         <div class="admin-review-actions"><button class="admin-status-btn approve" data-edit-request-accept="${escapeHTML(request.id)}" type="button">قبول التعديل</button><button class="admin-status-btn revise" data-edit-request-reject="${escapeHTML(request.id)}" type="button">رفض التعديل</button></div></article>`;
     }).join('') : '<div class="empty">لا توجد طلبات تعديل بانتظار المراجعة.</div>';
+
+    const statusFilters = [
+      { id: 'all', label: 'الكل' },
+      { id: 'published', label: 'منشورة' },
+      { id: 'pending', label: 'قيد المراجعة' },
+      { id: 'needs_edit', label: 'بحاجة إلى تعديل' },
+      { id: 'rejected', label: 'غير معتمدة' }
+    ];
+    const filterButtons = statusFilters.map(filter => {
+      const count = filter.id === 'all'
+        ? state.works.length
+        : state.works.filter(work => adminStatusGroup(work.status) === filter.id).length;
+      return `<button type="button" class="admin-filter-chip ${state.adminStatusFilter === filter.id ? 'active' : ''}" data-admin-filter="${filter.id}" aria-pressed="${state.adminStatusFilter === filter.id}">
+        <span>${filter.label}</span><strong>${count}</strong></button>`;
+    }).join('');
+
+    const visibleWorks = state.works.filter(work =>
+      state.adminStatusFilter === 'all' || adminStatusGroup(work.status) === state.adminStatusFilter
+    );
+    const worksList = visibleWorks.length ? visibleWorks.map(work => `
+      <article class="admin-manager-item admin-readonly-work">
+        <div class="admin-readonly-work-heading">
+          <h4>${escapeHTML(work.title || 'بدون عنوان')}</h4>
+          <span class="status-badge ${statusClass(work.status)}">${escapeHTML(statusLabel(work.status))}</span>
+        </div>
+        <small>${escapeHTML(work.submitter_name || 'غير محدد')} · ${escapeHTML(work.category || 'بدون تصنيف')}</small>
+        <p>${escapeHTML(work.description || '')}</p>
+      </article>`).join('') : '<div class="empty">لا توجد منجزات ضمن هذه الحالة.</div>';
+
     manager.innerHTML = `<h3>طلبات تعديل المنجزات</h3><p>المنجز الأصلي يبقى كما هو إلى أن تقبلي التعديل.</p><div class="admin-manager-list">${requestCards}</div>
-      <h3 style="margin-top:28px">إدارة حالات المنجزات</h3><div class="admin-manager-list">${state.works.slice(0,10).map(work => `
-        <div class="admin-manager-item"><h4>${escapeHTML(work.title || 'بدون عنوان')}</h4><small>${escapeHTML(work.submitter_name || '')}</small>
-        <div class="admin-review-actions"><button class="admin-status-btn approve" data-status-id="${escapeHTML(work.id)}" data-status-value="published" type="button">اعتماد</button><button class="admin-status-btn revise" data-status-id="${escapeHTML(work.id)}" data-status-value="needs_edit" type="button">إعادة للتعديل</button></div>
-        <button class="admin-delete-btn" data-admin-delete-id="${escapeHTML(work.id)}" type="button">حذف</button></div>`).join('')}</div>`;
+      <h3 style="margin-top:28px">استعراض المنجزات حسب الحالة</h3>
+      <p>اختاري حالة لعرض المنجزات التابعة لها. هذا القسم مخصص للعرض فقط ولا يغيّر بيانات المنجزات.</p>
+      <div class="admin-status-filters" role="group" aria-label="تصفية المنجزات حسب الحالة">${filterButtons}</div>
+      <div class="admin-manager-list admin-filtered-works" aria-live="polite">${worksList}</div>`;
+
+    manager.querySelectorAll('[data-admin-filter]').forEach(button => {
+      button.addEventListener('click', () => {
+        state.adminStatusFilter = button.dataset.adminFilter;
+        renderAdminPanel();
+      });
+    });
     manager.querySelectorAll('[data-edit-request-accept]').forEach(button => button.addEventListener('click', async () => { button.disabled = true; await reviewAchievementEditRequest(button.dataset.editRequestAccept, true); }));
     manager.querySelectorAll('[data-edit-request-reject]').forEach(button => button.addEventListener('click', async () => { button.disabled = true; await reviewAchievementEditRequest(button.dataset.editRequestReject, false); }));
-    manager.querySelectorAll('[data-status-id]').forEach(button => button.addEventListener('click', async () => {
-      button.disabled = true;
-      const { error } = await supabase.from('achievements').update({ status: button.dataset.statusValue }).eq('id', button.dataset.statusId);
-      if (error) { console.error(error); alert('تعذر تحديث الحالة. تأكدي من صلاحيات Supabase.'); button.disabled = false; return; }
-      await loadWorks();
-    }));
-    manager.querySelectorAll('[data-admin-delete-id]').forEach(button => button.addEventListener('click', async () => {
-      if (!confirm('هل أنتِ متأكدة من حذف هذا المنجز؟')) return;
-      const { error } = await supabase.from('achievements').delete().eq('id', button.dataset.adminDeleteId);
-      if (error) { alert(error.message || 'تعذر الحذف.'); return; }
-      await loadWorks();
-    }));
   }
 
   /* =========================
