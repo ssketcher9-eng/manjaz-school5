@@ -640,7 +640,9 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
   `;
   authStyle.textContent += `
     .admin-work-details{margin-top:12px;border-top:1px solid #e7e7e7;padding-top:10px}
-    .admin-work-details summary{cursor:pointer;color:#51408a;font-weight:700;list-style-position:inside}
+    .admin-work-open-btn{display:inline-block;margin-top:12px;padding:9px 14px;border:1px solid #51408a;border-radius:9px;background:#f2effb;color:#51408a;font:inherit;font-weight:700;cursor:pointer}
+    .admin-work-details[hidden]{display:none}
+    .admin-work-details{margin-top:12px;border-top:1px solid #e7e7e7;padding-top:10px}
     .admin-work-details dl{display:grid;grid-template-columns:minmax(105px,auto) 1fr;gap:7px 12px;margin:12px 0 0;line-height:1.7}
     .admin-work-details dt{font-weight:700;color:#555}
     .admin-work-details dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -1732,8 +1734,8 @@ $('#allWorks')?.addEventListener(
         </div>
         <small>${escapeHTML(work.submitter_name || 'غير محدد')} · ${escapeHTML(work.category || 'بدون تصنيف')}</small>
         <p>${escapeHTML(work.description || '')}</p>
-        <details class="admin-work-details">
-          <summary>عرض تفاصيل المنجز</summary>
+        <button type="button" class="admin-work-open-btn" data-admin-work-open="${escapeHTML(work.id)}" aria-expanded="false">فتح البطاقة وعرض التفاصيل</button>
+        <div class="admin-work-details" data-admin-work-details="${escapeHTML(work.id)}" hidden>
           <dl>
             <dt>تاريخ التنفيذ</dt><dd>${escapeHTML(work.achievement_date || '—')}</dd>
             <dt>الهدف</dt><dd>${escapeHTML(work.goal || '—')}</dd>
@@ -1742,7 +1744,7 @@ $('#allWorks')?.addEventListener(
             <dt>الجهة المنفذة</dt><dd>${escapeHTML(work.entity || '—')}</dd>
             <dt>القسم</dt><dd>${escapeHTML(work.department || '—')}</dd>
           </dl>
-        </details>
+        </div>
       </article>`).join('') : '<div class="empty">لا توجد منجزات ضمن هذه الحالة.</div>';
 
     manager.innerHTML = `<h3>طلبات تعديل المنجزات</h3><p>المنجز الأصلي يبقى كما هو إلى أن تقبلي التعديل.</p><div class="admin-manager-list">${requestCards}</div>
@@ -1770,6 +1772,14 @@ $('#allWorks')?.addEventListener(
         renderAdminPanel();
       });
     });
+    manager.querySelectorAll('[data-admin-work-open]').forEach(button => button.addEventListener('click', () => {
+      const details = manager.querySelector('[data-admin-work-details="' + button.dataset.adminWorkOpen + '"]');
+      if (!details) return;
+      const isOpen = !details.hidden;
+      details.hidden = isOpen;
+      button.setAttribute('aria-expanded', String(!isOpen));
+      button.textContent = isOpen ? 'فتح البطاقة وعرض التفاصيل' : 'إغلاق تفاصيل البطاقة';
+    }));
     manager.querySelectorAll('[data-edit-request-accept]').forEach(button => button.addEventListener('click', async () => { button.disabled = true; await reviewAchievementEditRequest(button.dataset.editRequestAccept, true); }));
     manager.querySelectorAll('[data-edit-request-reject]').forEach(button => button.addEventListener('click', async () => { button.disabled = true; await reviewAchievementEditRequest(button.dataset.editRequestReject, false); }));
   }
