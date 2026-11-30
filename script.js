@@ -19,6 +19,7 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
     works: [],
     editRequests: [],
     adminStatusFilter: 'all',
+    adminCategoryFilter: 'all',
     targetSection: 'works'
   };
 
@@ -640,6 +641,12 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
   `;
   authStyle.textContent += `
     .admin-work-details{margin-top:12px;border-top:1px solid #e7e7e7;padding-top:10px}
+    .admin-category-filter{display:flex;align-items:center;gap:10px;margin:12px 0}
+    .admin-category-filter select,.admin-work-actions select{padding:8px;border:1px solid #ccc;border-radius:8px;font:inherit;background:#fff}
+    .admin-work-actions{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-top:12px}
+    .admin-work-actions label{display:flex;flex-direction:column;gap:5px;font-size:13px}
+    .admin-work-action-btn{padding:8px 12px;border:1px solid #51408a;border-radius:8px;background:#f2effb;color:#51408a;font:inherit;cursor:pointer}
+    .admin-work-action-btn.danger{border-color:#b42318;background:#fff1f0;color:#b42318}
     .admin-work-open-btn{display:inline-block;margin-top:12px;padding:9px 14px;border:1px solid #51408a;border-radius:9px;background:#f2effb;color:#51408a;font:inherit;font-weight:700;cursor:pointer}
     .admin-work-details[hidden]{display:none}
     .admin-work-details{margin-top:12px;border-top:1px solid #e7e7e7;padding-top:10px}
@@ -1723,8 +1730,10 @@ $('#allWorks')?.addEventListener(
         <span>${filter.label}</span><strong>${count}</strong></button>`;
     }).join('');
 
+    const categoryOptions = [...new Set(state.works.map(work => String(work.category || '').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
     const visibleWorks = state.works.filter(work =>
-      state.adminStatusFilter === 'all' || adminStatusGroup(work.status) === state.adminStatusFilter
+      (state.adminStatusFilter === 'all' || adminStatusGroup(work.status) === state.adminStatusFilter) &&
+      (state.adminCategoryFilter === 'all' || String(work.category || '').trim() === state.adminCategoryFilter)
     );
     const worksList = visibleWorks.length ? visibleWorks.map(work => `
       <article class="admin-manager-item admin-readonly-work">
@@ -1735,6 +1744,18 @@ $('#allWorks')?.addEventListener(
         <small>${escapeHTML(work.submitter_name || 'غير محدد')} · ${escapeHTML(work.category || 'بدون تصنيف')}</small>
         <p>${escapeHTML(work.description || '')}</p>
         <button type="button" class="admin-work-open-btn" data-admin-work-open="${escapeHTML(work.id)}" aria-expanded="false">فتح البطاقة وعرض التفاصيل</button>
+        <div class="admin-work-actions">
+          <label>تغيير الحالة
+            <select data-admin-status-change="${escapeHTML(work.id)}">
+              <option value="pending" ${work.status==='pending'?'selected':''}>قيد المراجعة</option>
+              <option value="published" ${work.status==='published'?'selected':''}>منشورة / معتمدة</option>
+              <option value="needs_edit" ${work.status==='needs_edit'?'selected':''}>بحاجة إلى تعديل</option>
+              <option value="draft" ${work.status==='draft'?'selected':''}>غير معتمدة</option>
+            </select>
+          </label>
+          <button type="button" class="admin-work-action-btn" data-admin-edit="${escapeHTML(work.id)}">تعديل المنجز</button>
+          <button type="button" class="admin-work-action-btn danger" data-admin-delete="${escapeHTML(work.id)}">حذف المنجز</button>
+        </div>
         <div class="admin-work-details" data-admin-work-details="${escapeHTML(work.id)}" hidden>
           <dl>
             <dt>تاريخ التنفيذ</dt><dd>${escapeHTML(work.achievement_date || '—')}</dd>
@@ -1751,6 +1772,9 @@ $('#allWorks')?.addEventListener(
       <h3 style="margin-top:28px">استعراض المنجزات حسب الحالة</h3>
       <p>اختاري حالة لعرض المنجزات التابعة لها. هذا القسم مخصص للعرض فقط ولا يغيّر بيانات المنجزات.</p>
       <div class="admin-status-filters" role="group" aria-label="تصفية المنجزات حسب الحالة">${filterButtons}</div>
+      <label class="admin-category-filter">التصنيف:
+        <select id="adminCategoryFilter"><option value="all">كل التصنيفات</option>${categoryOptions.map(category=>`<option value="${escapeHTML(category)}" ${state.adminCategoryFilter===category?'selected':''}>${escapeHTML(category)}</option>`).join('')}</select>
+      </label>
       <div class="admin-manager-list admin-filtered-works" aria-live="polite">${worksList}</div>`;
 
     adminPage.querySelectorAll('.stats [data-admin-filter]').forEach(card => {
@@ -1772,6 +1796,27 @@ $('#allWorks')?.addEventListener(
         renderAdminPanel();
       });
     });
+    manager.querySelector('#adminCategoryFilter')?.addEventListener('change', event => { state.adminCategoryFilter = event.target.value; renderAdminPanel(); });
+    manager.querySelectorAll('[data-admin-status-change]').forEach(select => select.addEventListener('change', async () => {
+      const { error } = await supabase.from('achievements').update({status:select.value,updated_at:new Date().toISOString()}).eq('id',select.dataset.adminStatusChange);
+      if(error){ alert('تعذر تحديث الحالة: '+error.message); await loadWorks(); return; }
+      await loadWorks();
+    }));
+    manager.querySelectorAll('[data-admin-edit]').forEach(button => button.addEventListener('click', () => {
+      const work=state.works.find(item=>String(item.id)===button.dataset.adminEdit); if(!work)return;
+      $('#title').value=work.title||''; $('#category').value=work.category||''; $('#date').value=work.achievement_date||'';
+      $('#owner').value=work.submitter_name||''; $('#description').value=work.description||''; $('#goal').value=work.goal||'';
+      $('#impact').value=work.impact||''; $('#audience').value=work.audience||''; $('#entity').value=work.entity||'';
+      $('#achievementSection').value=work.department||'works'; state.targetSection=work.department||'works';
+      setAchievementFormMode(null); editingAchievementId=null; goToPage('add');
+    }));
+    manager.querySelectorAll('[data-admin-delete]').forEach(button => button.addEventListener('click', async () => {
+      if(!confirm('هل أنتِ متأكدة من حذف هذا المنجز؟')) return;
+      button.disabled=true;
+      const {error}=await supabase.from('achievements').delete().eq('id',button.dataset.adminDelete);
+      if(error){alert('تعذر حذف المنجز: '+error.message);button.disabled=false;return;}
+      await loadWorks();
+    }));
     manager.querySelectorAll('[data-admin-work-open]').forEach(button => button.addEventListener('click', () => {
       const details = manager.querySelector('[data-admin-work-details="' + button.dataset.adminWorkOpen + '"]');
       if (!details) return;
