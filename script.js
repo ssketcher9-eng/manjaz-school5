@@ -1733,6 +1733,19 @@ $('#allWorks')?.addEventListener(
       <div class="admin-status-filters" role="group" aria-label="تصفية المنجزات حسب الحالة">${filterButtons}</div>
       <div class="admin-manager-list admin-filtered-works" aria-live="polite">${worksList}</div>`;
 
+    adminPage.querySelectorAll('.stats [data-admin-filter]').forEach(card => {
+      const activate = () => {
+        state.adminStatusFilter = card.dataset.adminFilter;
+        renderAdminPanel();
+      };
+      card.addEventListener('click', activate);
+      card.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          activate();
+        }
+      });
+    });
     manager.querySelectorAll('[data-admin-filter]').forEach(button => {
       button.addEventListener('click', () => {
         state.adminStatusFilter = button.dataset.adminFilter;
