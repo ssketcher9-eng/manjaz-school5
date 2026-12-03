@@ -1168,7 +1168,7 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
           const day = String(work.description || work.goal || '').replace(/^اليوم:\\s*/, '').trim();
           return `<article class="card section-achievement-card distance-learning-card" data-section-work-id="${escapeHTML(work.id)}" role="group" tabindex="0">
             <div class="section-card-placeholder distance-learning-cover" style="background:linear-gradient(125deg,#0F1240 0%,#174B69 38%,#0097B2 72%,#6F45B8 100%) !important;color:#fff">
-              <span>التعليم عن بُعد</span><small>الثانوية الخامسة بمكة المكرمة</small>
+              <span>منجز</span>
             </div>
             <div class="card-labels"><span class="tag">التعليم عن بُعد</span><span class="status-badge ${statusClass(work.status)}">${escapeHTML(statusLabel(work.status))}</span></div>
             <div class="distance-learning-meta"><small>التاريخ: ${escapeHTML(work.achievement_date || '—')}</small>${day ? '<small>اليوم: ' + escapeHTML(day) + '</small>' : ''}</div>
