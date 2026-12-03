@@ -186,7 +186,7 @@ body.details-modal-open{overflow:hidden}
 .section-card-placeholder.distance-learning-cover{height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;color:#fff;background:linear-gradient(125deg,#123e55 0%,#0d5b5c 48%,#4f9792 78%,#bd9455 130%) !important;position:relative;overflow:hidden}
 .section-card-placeholder.distance-learning-cover::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 18% 22%,rgba(255,255,255,.2),transparent 34%),linear-gradient(135deg,transparent 45%,rgba(255,255,255,.09) 46%,transparent 72%);z-index:0;pointer-events:none}
 .section-card-placeholder.distance-learning-cover span,.section-card-placeholder.distance-learning-cover small{position:relative;z-index:1}
-.section-card-placeholder.distance-learning-cover span{font-size:25px;font-weight:900;letter-spacing:.2px;text-shadow:0 2px 12px rgba(0,0,0,.18)}
+.section-card-placeholder.distance-learning-cover span{font-size:25px;font-weight:900;letter-spacing:.2px;color:#fff !important;text-shadow:0 2px 12px rgba(0,0,0,.18)}
 .section-card-placeholder.distance-learning-cover small{font-size:12px;font-weight:600;color:rgba(255,255,255,.88)}
 .section-achievement-card .card-labels{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 0}
 .section-achievement-card h3{margin:8px 0 10px;line-height:1.6}
