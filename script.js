@@ -340,6 +340,7 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
     if (categoryInput) categoryInput.value = category;
     if (sectionInput) sectionInput.value = sectionId || categoryToSection(category) || 'works';
     setDistanceLearningMode(sectionId === 'distance-learning');
+    setActionResearchMode(sectionId === 'action-research');
     goToPage('add');
   });
 
@@ -1166,7 +1167,27 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
       }
       container.innerHTML = items.map(work => {
         const canManage = state.role === 'admin';
-        if (sectionId === 'distance-learning') {
+        if (sectionId === 'action-research') {
+        const researchTitle = $('#actionResearchTitle')?.value.trim() || '';
+        const researchPdf = $('#actionResearchPdf')?.files?.[0] || null;
+        const now = new Date();
+        const researchDate = [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+        if (!researchTitle || !researchPdf) { alert('أدخلي عنوان البحث وأرفقي ملف PDF.'); return; }
+        if (researchPdf.type !== 'application/pdf' && !researchPdf.name.toLowerCase().endsWith('.pdf')) { alert('يُسمح بملفات PDF فقط.'); return; }
+        if (researchPdf.size > 10*1024*1024) { alert('حجم ملف PDF يتجاوز 10 ميجابايت.'); return; }
+        const researchButton = $('#achievementForm')?.querySelector('button[type="submit"]'); if (researchButton) { researchButton.disabled=true; researchButton.textContent='جارٍ حفظ البحث...'; }
+        try {
+          const {data:record,error:recordError}=await supabase.from('achievements').insert({title:researchTitle,category:'بحوث إجرائية',achievement_date:researchDate,submitter_name:owner,description:'',department:'action-research',created_by:state.user?.id??null,status:'pending'}).select().single();
+          if(recordError) throw recordError;
+          const safeName=researchPdf.name.replace(/[^a-zA-Z0-9._-]/g,'_'); const path='public/'+record.id+'/'+crypto.randomUUID()+'-'+safeName;
+          const {error:uploadError}=await supabase.storage.from('achievement-files').upload(path,researchPdf,{contentType:'application/pdf',upsert:false}); if(uploadError) throw uploadError;
+          const {error:metaError}=await supabase.from('achievement_attachments').insert({achievement_id:record.id,file_name:researchPdf.name,file_path:path,mime_type:'application/pdf',uploaded_by:state.user?.id??null,is_cover:false}); if(metaError) throw metaError;
+          $('#achievementForm').reset(); setActionResearchMode(false); await loadWorks(); goToPage('action-research'); alert('تم حفظ البحث الإجرائي، وسُجل تاريخ اليوم تلقائيًا. البحث الآن قيد المراجعة.');
+        } catch(error) { console.error(error); alert(error.message||'تعذر حفظ البحث الإجرائي.'); }
+        finally { if(researchButton){researchButton.disabled=false;researchButton.textContent='حفظ المنجز';} }
+        return;
+      }
+      if (sectionId === 'distance-learning') {
           const day = String(work.description || work.goal || '').replace(/^اليوم:\\s*/, '').trim();
           return `<article class="card section-achievement-card distance-learning-card" data-section-work-id="${escapeHTML(work.id)}" role="group" tabindex="0">
             <div class="section-card-placeholder distance-learning-cover" style="background:linear-gradient(125deg,#0F1240 0%,#174B69 38%,#0097B2 72%,#6F45B8 100%) !important;color:#fff">
@@ -1183,6 +1204,7 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
           <div class="card-labels"><span class="tag">${escapeHTML(work.category || category)}</span><span class="status-badge ${statusClass(work.status)}">${escapeHTML(statusLabel(work.status))}</span></div>
           <h3>${escapeHTML(work.title || 'بدون عنوان')}</h3>
           <small>التاريخ: ${escapeHTML(work.achievement_date || '—')}</small>
+          ${sectionId === 'action-research' && work.pdf_url ? '<div class="section-card-actions"><a class="outline" href="' + escapeHTML(work.pdf_url) + '" target="_blank" rel="noopener">فتح ملف PDF</a></div>' : ''}
           ${canManage ? `<div class="section-card-actions"><button type="button" data-section-open="${escapeHTML(work.id)}">التفاصيل</button></div>` : ''}
         </article>`;
       }).join('');
@@ -1457,6 +1479,14 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
       day.value = event.target.value ? new Intl.DateTimeFormat('ar-SA',{weekday:'long'}).format(new Date(event.target.value+'T12:00:00')) : '';
     });
   }
+
+  const actionResearchPanel = document.createElement('section');
+  actionResearchPanel.id = 'actionResearchFields'; actionResearchPanel.className = 'media-upload-section'; actionResearchPanel.hidden = true;
+  actionResearchPanel.innerHTML = '<h3>بيانات البحث الإجرائي</h3><label>عنوان البحث *<input id="actionResearchTitle" type="text" maxlength="250" placeholder="أدخلي عنوان البحث"></label><label>ملف PDF *<input id="actionResearchPdf" type="file" accept="application/pdf,.pdf"></label><small>ملف PDF واحد، والتاريخ يُسجل تلقائيًا بتاريخ الحفظ.</small>';
+  const researchForm = $('#achievementForm');
+  const researchStandardElements = researchForm ? [...researchForm.children].filter(el => el.id !== 'distanceLearningFields' && el.id !== 'actionResearchFields' && el.type !== 'submit' && !el.matches('button[type="submit"]')) : [];
+  function setActionResearchMode(enabled) { if (!researchForm) return; researchStandardElements.forEach(el => { el.hidden = enabled; el.style.display = enabled ? 'none' : ''; el.setAttribute('aria-hidden', enabled ? 'true' : 'false'); }); actionResearchPanel.hidden = !enabled; actionResearchPanel.style.display = enabled ? 'block' : 'none'; if (enabled) { $('#actionResearchTitle').required = true; $('#actionResearchPdf').required = true; } }
+  if (researchForm) researchForm.insertBefore(actionResearchPanel, researchForm.querySelector('button[type="submit"]') || null);
 
   const mediaInputs = $('#mediaInputs');
   $('#addMediaButton')?.addEventListener('click', () => {
