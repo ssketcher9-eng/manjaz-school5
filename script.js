@@ -1099,15 +1099,21 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
         .order('created_at', { ascending: true });
 
       const coverByWork = new Map();
+      const pdfByWork = new Map();
 
       if (attachmentError) {
         console.warn('تعذر تحميل بيانات مرفقات أغلفة المنجزات:', attachmentError);
       } else {
         const orderedAttachments = [...(attachmentRows || [])].sort((a, b) => Number(Boolean(b.is_cover)) - Number(Boolean(a.is_cover)));
         for (const file of orderedAttachments) {
+          if (!file.file_path) continue;
+          if (file.mime_type === 'application/pdf' && !pdfByWork.has(String(file.achievement_id))) {
+            const { data: pdfData } = await supabase.storage.from('achievement-files').getPublicUrl(file.file_path);
+            if (pdfData?.publicUrl) pdfByWork.set(String(file.achievement_id), pdfData.publicUrl);
+            continue;
+          }
           if (!file.mime_type || !file.mime_type.startsWith('image/')) continue;
           if (coverByWork.has(String(file.achievement_id))) continue;
-          if (!file.file_path) continue;
           const { data: publicData } = supabase.storage.from('achievement-files').getPublicUrl(file.file_path);
           let coverUrl = publicData?.publicUrl || '';
           if (!coverUrl) {
@@ -1120,7 +1126,8 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
 
       state.works = state.works.map(work => ({
         ...work,
-        cover_image_url: work.image_url || coverByWork.get(String(work.id)) || ''
+        cover_image_url: work.image_url || coverByWork.get(String(work.id)) || '',
+        pdf_url: pdfByWork.get(String(work.id)) || ''
       }));
     }
 
@@ -1159,6 +1166,7 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
           <div class="card-labels"><span class="tag">${escapeHTML(work.category || category)}</span><span class="status-badge ${statusClass(work.status)}">${escapeHTML(statusLabel(work.status))}</span></div>
           <h3>${escapeHTML(work.title || 'بدون عنوان')}</h3>
           <small>التاريخ: ${escapeHTML(work.achievement_date || '—')}</small>
+          ${sectionId === 'distance-learning' ? '<small>' + escapeHTML(work.description || '') + '</small>' + (work.pdf_url ? '<div class="section-card-actions"><a class="outline" href="' + escapeHTML(work.pdf_url) + '" target="_blank" rel="noopener">فتح ملف PDF</a></div>' : '') : ''}
           ${canManage ? `<div class="section-card-actions"><button type="button" data-section-open="${escapeHTML(work.id)}">التفاصيل</button></div>` : ''}
         </article>`;
       }).join('');
