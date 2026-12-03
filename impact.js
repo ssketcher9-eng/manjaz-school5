@@ -3,9 +3,6 @@ const root=document.getElementById('impactRoot');if(!root)return;
 const waitForSupabase=()=>new Promise((resolve,reject)=>{const started=Date.now();const check=()=>{if(window.manjazSupabase)return resolve(window.manjazSupabase);if(Date.now()-started>12000)return reject(new Error('لم يجهز اتصال قاعدة البيانات خلال 12 ثانية.'));setTimeout(check,150)};check()});
 waitForSupabase().then(db=>{
 const $=s=>root.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const PRINT_SIGNATURE_1='assets/impact/sig-walaa.jpg';
-const PRINT_SIGNATURE_2='assets/impact/sig-manager.jpg';
-const PRINT_SCHOOL_STAMP='assets/impact/stamp.jpg';
 const qs=[['goals','مدى تحقق الأهداف','تحققت أهداف البرنامج كما خُطط لها'],['education','مدى تحقق الأهداف','انعكس تنفيذ البرنامج إيجابًا على تحسين العملية التعليمية'],['teachers','الأثر على أداء المدرسة','رفع مستوى كفاءة المعلمات'],['learning','الأثر على أداء المدرسة','أسهم في تحسين نواتج التعلم'],['vision','الأثر على أداء المدرسة','دعم تحقيق رؤية المدرسة ورسالتها'],['resources','الكفاءة والفعالية','توفرت الموارد والإمكانات الكافية'],['timeline','الكفاءة والفعالية','التزم الفريق بالخطة الزمنية المحددة']];
 const scale=[[5,'أوافق بشدة'],[4,'أوافق'],[3,'محايد'],[2,'لا أوافق'],[1,'لا أوافق بشدة']];
 let user=null,admin=false,works=[],rows=[],filter='all',editing=null,impactView='dashboard';
