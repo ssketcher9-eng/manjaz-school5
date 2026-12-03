@@ -1167,26 +1167,6 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
       }
       container.innerHTML = items.map(work => {
         const canManage = state.role === 'admin';
-        if (sectionId === 'action-research') {
-        const researchTitle = $('#actionResearchTitle')?.value.trim() || '';
-        const researchPdf = $('#actionResearchPdf')?.files?.[0] || null;
-        const now = new Date();
-        const researchDate = [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
-        if (!researchTitle || !researchPdf) { alert('أدخلي عنوان البحث وأرفقي ملف PDF.'); return; }
-        if (researchPdf.type !== 'application/pdf' && !researchPdf.name.toLowerCase().endsWith('.pdf')) { alert('يُسمح بملفات PDF فقط.'); return; }
-        if (researchPdf.size > 10*1024*1024) { alert('حجم ملف PDF يتجاوز 10 ميجابايت.'); return; }
-        const researchButton = $('#achievementForm')?.querySelector('button[type="submit"]'); if (researchButton) { researchButton.disabled=true; researchButton.textContent='جارٍ حفظ البحث...'; }
-        try {
-          const {data:record,error:recordError}=await supabase.from('achievements').insert({title:researchTitle,category:'بحوث إجرائية',achievement_date:researchDate,submitter_name:owner,description:'',department:'action-research',created_by:state.user?.id??null,status:'pending'}).select().single();
-          if(recordError) throw recordError;
-          const safeName=researchPdf.name.replace(/[^a-zA-Z0-9._-]/g,'_'); const path='public/'+record.id+'/'+crypto.randomUUID()+'-'+safeName;
-          const {error:uploadError}=await supabase.storage.from('achievement-files').upload(path,researchPdf,{contentType:'application/pdf',upsert:false}); if(uploadError) throw uploadError;
-          const {error:metaError}=await supabase.from('achievement_attachments').insert({achievement_id:record.id,file_name:researchPdf.name,file_path:path,mime_type:'application/pdf',uploaded_by:state.user?.id??null,is_cover:false}); if(metaError) throw metaError;
-          $('#achievementForm').reset(); setActionResearchMode(false); await loadWorks(); goToPage('action-research'); alert('تم حفظ البحث الإجرائي، وسُجل تاريخ اليوم تلقائيًا. البحث الآن قيد المراجعة.');
-        } catch(error) { console.error(error); alert(error.message||'تعذر حفظ البحث الإجرائي.'); }
-        finally { if(researchButton){researchButton.disabled=false;researchButton.textContent='حفظ المنجز';} }
-        return;
-      }
       if (sectionId === 'distance-learning') {
           const day = String(work.description || work.goal || '').replace(/^اليوم:\\s*/, '').trim();
           return `<article class="card section-achievement-card distance-learning-card" data-section-work-id="${escapeHTML(work.id)}" role="group" tabindex="0">
@@ -1517,6 +1497,46 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
       const coverFile = $('#coverImage')?.files?.[0] || null;
       const files = Array.from(document.querySelectorAll('.achievement-media-input')).flatMap(input => Array.from(input.files || []));
       const isEditProposal = Boolean(editingAchievementId);
+      if (sectionId === 'action-research') {
+        const researchTitle = $('#actionResearchTitle')?.value.trim() || '';
+        const researchPdf = $('#actionResearchPdf')?.files?.[0] || null;
+        const now = new Date();
+        const researchDate = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
+        if (!researchTitle || !researchPdf) { alert('أدخلي عنوان البحث وأرفقي ملف PDF.'); return; }
+        if (researchPdf.type !== 'application/pdf' && !researchPdf.name.toLowerCase().endsWith('.pdf')) { alert('يُسمح بملفات PDF فقط.'); return; }
+        if (researchPdf.size > 10 * 1024 * 1024) { alert('حجم ملف PDF يتجاوز 10 ميجابايت.'); return; }
+        if (editingAchievementId) { alert('تعديل البحوث الإجرائية غير متاح من نموذج الاقتراح الحالي.'); return; }
+        const saveButton = $('#achievementForm')?.querySelector('button[type="submit"]');
+        if (saveButton) { saveButton.disabled = true; saveButton.textContent = 'جارٍ حفظ البحث...'; }
+        try {
+          const { data: record, error: recordError } = await supabase.from('achievements').insert({
+            title: researchTitle, category: 'بحوث إجرائية', achievement_date: researchDate,
+            submitter_name: owner, description: '', department: 'action-research',
+            created_by: state.user?.id ?? null, status: 'pending'
+          }).select().single();
+          if (recordError) throw recordError;
+          const safeName = researchPdf.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+          const filePath = 'public/' + record.id + '/' + crypto.randomUUID() + '-' + safeName;
+          const { error: uploadError } = await supabase.storage.from('achievement-files').upload(filePath, researchPdf, { contentType: 'application/pdf', upsert: false });
+          if (uploadError) throw uploadError;
+          const { error: metadataError } = await supabase.from('achievement_attachments').insert({
+            achievement_id: record.id, file_name: researchPdf.name, file_path: filePath,
+            mime_type: 'application/pdf', uploaded_by: state.user?.id ?? null, is_cover: false
+          });
+          if (metadataError) throw metadataError;
+          $('#achievementForm').reset();
+          setActionResearchMode(false);
+          await loadWorks();
+          goToPage('action-research');
+          alert('تم حفظ البحث الإجرائي، وسُجل تاريخ اليوم تلقائيًا. البحث الآن قيد المراجعة.');
+        } catch (error) {
+          console.error(error);
+          alert(error.message || 'تعذر حفظ البحث الإجرائي.');
+        } finally {
+          if (saveButton) { saveButton.disabled = false; saveButton.textContent = 'حفظ المنجز'; }
+        }
+        return;
+      }
       if (sectionId === 'distance-learning') {
         const dlDate = $('#distanceLearningDate')?.value || '';
         const dlFile = $('#distanceLearningPdf')?.files?.[0] || null;
