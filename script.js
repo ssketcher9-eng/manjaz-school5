@@ -1155,23 +1155,32 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
     document.querySelectorAll('[data-section-cards]').forEach(container => {
       const category = container.dataset.sectionCards;
       const sectionId = container.dataset.sectionId || '';
-      // اعرض المنجزات المعتمدة وقيد المراجعة داخل القسم، مع إظهار الحالة على البطاقة.
-      const items = state.works.filter(work => {
-        // موقع العرض يحدده القسم الذي بدأت منه الإضافة (department)، لا تصنيف المنجز.
-        return work.department === sectionId || (!work.department && categoryToSection(work.category) === sectionId);
-      });
+      const items = state.works.filter(work =>
+        work.department === sectionId || (!work.department && categoryToSection(work.category) === sectionId)
+      );
       if (!items.length) {
         container.innerHTML = '<div class="empty">لا توجد منجزات في هذا القسم حتى الآن.</div>';
         return;
       }
       container.innerHTML = items.map(work => {
         const canManage = state.role === 'admin';
+        if (sectionId === 'distance-learning') {
+          const day = String(work.description || work.goal || '').replace(/^اليوم:\\s*/, '').trim();
+          return `<article class="card section-achievement-card distance-learning-card" data-section-work-id="${escapeHTML(work.id)}" role="group" tabindex="0">
+            <div class="section-card-placeholder distance-learning-cover" style="background:linear-gradient(125deg,#0F1240 0%,#174B69 38%,#0097B2 72%,#6F45B8 100%) !important;color:#fff">
+              <span>التعليم عن بُعد</span><small>الثانوية الخامسة بمكة المكرمة</small>
+            </div>
+            <div class="card-labels"><span class="tag">التعليم عن بُعد</span><span class="status-badge ${statusClass(work.status)}">${escapeHTML(statusLabel(work.status))}</span></div>
+            <div class="distance-learning-meta"><small>التاريخ: ${escapeHTML(work.achievement_date || '—')}</small>${day ? '<small>اليوم: ' + escapeHTML(day) + '</small>' : ''}</div>
+            ${work.pdf_url ? '<div class="section-card-actions"><a class="outline" href="' + escapeHTML(work.pdf_url) + '" target="_blank" rel="noopener">فتح ملف PDF</a></div>' : '<small>ملف PDF قيد التجهيز</small>'}
+            ${canManage ? `<div class="section-card-actions"><button type="button" data-section-open="${escapeHTML(work.id)}">التفاصيل</button></div>` : ''}
+          </article>`;
+        }
         return `<article class="card section-achievement-card" data-section-work-id="${escapeHTML(work.id)}" role="button" tabindex="0">
-          ${sectionId === 'distance-learning' ? '<div class="section-card-placeholder distance-learning-cover"><span>التعليم عن بُعد</span><small>الثانوية الخامسة بمكة المكرمة</small></div>' : ((work.cover_image_url || work.image_url) ? `<div class="card-image-wrap"><img class="card-image" src="${escapeHTML(work.cover_image_url || work.image_url)}" alt="${escapeHTML(work.title || 'صورة المنجز')}" loading="lazy" onerror="this.closest('.card-image-wrap')?.remove()"></div>` : '<div class="section-card-placeholder">منجز</div>')}
+          ${(work.cover_image_url || work.image_url) ? `<div class="card-image-wrap"><img class="card-image" src="${escapeHTML(work.cover_image_url || work.image_url)}" alt="${escapeHTML(work.title || 'صورة المنجز')}" loading="lazy" onerror="this.closest('.card-image-wrap')?.remove()"></div>` : '<div class="section-card-placeholder">منجز</div>'}
           <div class="card-labels"><span class="tag">${escapeHTML(work.category || category)}</span><span class="status-badge ${statusClass(work.status)}">${escapeHTML(statusLabel(work.status))}</span></div>
-          ${sectionId === 'distance-learning' ? '<h3>ملف اليوم</h3>' : '<h3>' + escapeHTML(work.title || 'بدون عنوان') + '</h3>'}
+          <h3>${escapeHTML(work.title || 'بدون عنوان')}</h3>
           <small>التاريخ: ${escapeHTML(work.achievement_date || '—')}</small>
-          ${sectionId === 'distance-learning' ? '<small>' + escapeHTML(work.description || '') + '</small>' + (work.pdf_url ? '<div class="section-card-actions"><a class="outline" href="' + escapeHTML(work.pdf_url) + '" target="_blank" rel="noopener">فتح ملف PDF</a></div>' : '') : ''}
           ${canManage ? `<div class="section-card-actions"><button type="button" data-section-open="${escapeHTML(work.id)}">التفاصيل</button></div>` : ''}
         </article>`;
       }).join('');
