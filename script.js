@@ -315,7 +315,8 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
     'أولياء الأمور': 'family',
     'وعي فكري': 'intellectual-awareness',
     'ورش': 'workshops',
-    'ورشة تدريبية': 'workshops'
+    'ورشة تدريبية': 'workshops',
+    'التعليم عن بعد': 'distance-learning'
   };
 
   function categoryToSection(category) {
@@ -337,6 +338,7 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
     const categoryInput = $('#category');
     if (categoryInput) categoryInput.value = category;
     if (sectionInput) sectionInput.value = sectionId || categoryToSection(category) || 'works';
+    setDistanceLearningMode(sectionId === 'distance-learning');
     goToPage('add');
   });
 
@@ -354,7 +356,8 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
     ['رعاية وتوجيه طلابي متميز', '♧', '#guidance', '#guidance', 'إضافة', null, 'توجيه طلابي'],
     ['هوية وطنية راسخة', '◇', '#identity', '#identity', 'إضافة', null, 'قيم'],
     ['تواصل أسري فعال', '◎', '#family', '#family', 'إضافة', null, 'أولياء الأمور'],
-    ['الوعي الفكري', '✧', '#intellectual-awareness', '#intellectual-awareness', 'إضافة شاهد', null, 'وعي فكري']
+    ['الوعي الفكري', '✧', '#intellectual-awareness', '#intellectual-awareness', 'إضافة شاهد', null, 'وعي فكري'],
+    ['التعليم عن بعد', '▣', '#distance-learning', '#distance-learning', 'إضافة ملف', null, 'التعليم عن بعد']
   ];
 
   const homeSections = $('#homeSections');
@@ -1347,6 +1350,7 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
     const form = $('#achievementForm');
     if (!form) return;
     form.reset();
+    setDistanceLearningMode(false);
     const media = $('#mediaInputs');
     if (media) media.innerHTML = '<div class="media-input-row"><input class="achievement-media-input" type="file" accept="application/pdf" multiple aria-label="مرفقات PDF جديدة اختيارية"><button class="secondary remove-media-button" type="button">حذف هذه المجموعة</button></div>';
     $('#title').value = work.title || '';
@@ -1372,6 +1376,7 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
     const work = state.works.find(item => String(item.id) === String(event.data.workId));
     if (!work) return;
     $('#achievementForm')?.reset();
+    setDistanceLearningMode(false);
     $('#title').value = work.title || '';
     $('#category').value = work.category || '';
     $('#date').value = work.achievement_date || '';
@@ -1387,6 +1392,42 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
     goToPage('add');
     document.querySelector('#workDetailsModal .work-details-modal-close')?.click();
   });
+
+  // نموذج خاص لقسم التعليم عن بعد: تاريخ + يوم محسوب تلقائيًا + ملف PDF فقط.
+  const distanceLearningPanel = document.createElement('section');
+  distanceLearningPanel.id = 'distanceLearningFields';
+  distanceLearningPanel.className = 'media-upload-section';
+  distanceLearningPanel.hidden = true;
+  distanceLearningPanel.innerHTML = '<h3>بيانات التعليم عن بعد</h3><div class="grid"><label>التاريخ *<input id="distanceLearningDate" type="date" required></label><label>اليوم<input id="distanceLearningDay" type="text" readonly placeholder="يُحدد تلقائيًا من التاريخ"></label></div><label>ملف PDF *<input id="distanceLearningPdf" type="file" accept="application/pdf,.pdf" required></label><small>ارفعي ملف PDF واحدًا لكل يوم، بحد أقصى 10 ميجابايت.</small>';
+  const achievementFormElement = $('#achievementForm');
+  const standardFormElements = achievementFormElement ? [...achievementFormElement.children].filter(el => el.id !== 'distanceLearningFields' && el.type !== 'submit' && !el.matches('button[type="submit"]')) : [];
+  const standardRequired = new Map();
+  function setDistanceLearningMode(enabled) {
+    if (!achievementFormElement) return;
+    standardFormElements.forEach(el => { el.hidden = enabled; });
+    distanceLearningPanel.hidden = !enabled;
+    ['title','category','description','coverImage'].forEach(id => {
+      const field = document.getElementById(id);
+      if (!field) return;
+      if (!standardRequired.has(id)) standardRequired.set(id, field.required);
+      field.required = enabled ? false : standardRequired.get(id);
+    });
+    if (enabled) {
+      const dateInput = $('#distanceLearningDate');
+      const dayInput = $('#distanceLearningDay');
+      if (dateInput && dayInput && dateInput.value) {
+        dayInput.value = new Intl.DateTimeFormat('ar-SA',{weekday:'long'}).format(new Date(dateInput.value+'T12:00:00'));
+      }
+    }
+  }
+  if (achievementFormElement) {
+    const submitButton = achievementFormElement.querySelector('button[type="submit"]');
+    achievementFormElement.insertBefore(distanceLearningPanel, submitButton || null);
+    $('#distanceLearningDate')?.addEventListener('change', event => {
+      const day = $('#distanceLearningDay');
+      day.value = event.target.value ? new Intl.DateTimeFormat('ar-SA',{weekday:'long'}).format(new Date(event.target.value+'T12:00:00')) : '';
+    });
+  }
 
   const mediaInputs = $('#mediaInputs');
   $('#addMediaButton')?.addEventListener('click', () => {
@@ -1417,6 +1458,47 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
       const coverFile = $('#coverImage')?.files?.[0] || null;
       const files = Array.from(document.querySelectorAll('.achievement-media-input')).flatMap(input => Array.from(input.files || []));
       const isEditProposal = Boolean(editingAchievementId);
+      if (sectionId === 'distance-learning') {
+        const dlDate = $('#distanceLearningDate')?.value || '';
+        const dlFile = $('#distanceLearningPdf')?.files?.[0] || null;
+        const dlDay = dlDate ? new Intl.DateTimeFormat('ar-SA',{weekday:'long'}).format(new Date(dlDate+'T12:00:00')) : '';
+        if (!dlDate || !dlFile) { alert('حددي التاريخ وأرفقي ملف PDF.'); return; }
+        if (dlFile.type !== 'application/pdf' && !dlFile.name.toLowerCase().endsWith('.pdf')) { alert('يُسمح بملفات PDF فقط.'); return; }
+        if (dlFile.size > 10 * 1024 * 1024) { alert('حجم ملف PDF يتجاوز 10 ميجابايت.'); return; }
+        if (editingAchievementId) { alert('تعديل سجلات التعليم عن بعد غير متاح من نموذج الاقتراح الحالي.'); return; }
+        const saveButton = $('#achievementForm')?.querySelector('button[type="submit"]');
+        if (saveButton) { saveButton.disabled = true; saveButton.textContent = 'جارٍ حفظ ملف التعليم عن بعد...'; }
+        try {
+          const fileTitle = dlFile.name.replace(/\\.pdf$/i,'').trim() || 'ملف التعليم عن بعد';
+          const { data: record, error: recordError } = await supabase.from('achievements').insert({
+            title: fileTitle, category: 'التعليم عن بعد', achievement_date: dlDate,
+            submitter_name: owner, description: 'اليوم: ' + dlDay, goal: 'اليوم: ' + dlDay,
+            department: 'distance-learning', created_by: state.user?.id ?? null, status: 'pending'
+          }).select().single();
+          if (recordError) throw recordError;
+          const safeName = dlFile.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+          const filePath = 'public/' + record.id + '/' + crypto.randomUUID() + '-' + safeName;
+          const { error: uploadError } = await supabase.storage.from('achievement-files').upload(filePath,dlFile,{contentType:'application/pdf',upsert:false});
+          if (uploadError) throw uploadError;
+          const { error: metadataError } = await supabase.from('achievement_attachments').insert({
+            achievement_id: record.id, file_name: dlFile.name, file_path: filePath,
+            mime_type: 'application/pdf', uploaded_by: state.user?.id ?? null, is_cover: false
+          });
+          if (metadataError) throw metadataError;
+          $('#achievementForm').reset();
+          $('#distanceLearningDay').value = '';
+          setDistanceLearningMode(false);
+          await loadWorks();
+          goToPage('distance-learning');
+          alert('تم حفظ ملف التعليم عن بعد بنجاح، وهو الآن قيد المراجعة.');
+        } catch (error) {
+          console.error(error);
+          alert(error.message || 'تعذر حفظ ملف التعليم عن بعد.');
+        } finally {
+          if (saveButton) { saveButton.disabled = false; saveButton.textContent = 'حفظ المنجز'; }
+        }
+        return;
+      }
       if (!title || !category || !description) { alert('أكملي عنوان المنجز والمجال والوصف قبل الحفظ.'); return; }
       if (!isEditProposal && !coverFile) { alert('صورة غلاف المنجز إلزامية. اختاري صورة قبل الحفظ.'); $('#coverImage')?.focus(); return; }
       if (isEditProposal && (!state.user?.id || state.role === 'guest')) { alert('سجلي الدخول أولًا لإرسال طلب تعديل.'); return; }
