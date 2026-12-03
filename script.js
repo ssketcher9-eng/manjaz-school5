@@ -316,7 +316,8 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
     'وعي فكري': 'intellectual-awareness',
     'ورش': 'workshops',
     'ورشة تدريبية': 'workshops',
-    'التعليم عن بعد': 'distance-learning'
+    'التعليم عن بعد': 'distance-learning',
+    'بحوث إجرائية': 'action-research'
   };
 
   function categoryToSection(category) {
@@ -357,7 +358,8 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
     ['هوية وطنية راسخة', '◇', '#identity', '#identity', 'إضافة', null, 'قيم'],
     ['تواصل أسري فعال', '◎', '#family', '#family', 'إضافة', null, 'أولياء الأمور'],
     ['الوعي الفكري', '✧', '#intellectual-awareness', '#intellectual-awareness', 'إضافة شاهد', null, 'وعي فكري'],
-    ['التعليم عن بعد', '▣', '#distance-learning', '#distance-learning', 'إضافة ملف', null, 'التعليم عن بعد']
+    ['التعليم عن بعد', '▣', '#distance-learning', '#distance-learning', 'إضافة ملف', null, 'التعليم عن بعد'],
+    ['بحوث إجرائية', '▤', '#action-research', '#action-research', 'إضافة بحث', null, 'بحوث إجرائية']
   ];
 
   const homeSections = $('#homeSections');
