@@ -12,16 +12,6 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
 
   window.manjazSupabase = supabase;
 
-  // زر قياس الأثر له أولوية على حدث فتح بطاقة المنجز.
-  document.addEventListener('click', event => {
-    const button = event.target.closest('[data-impact-for]');
-    if (!button) return;
-    event.preventDefault();
-    event.stopPropagation();
-    event.stopImmediatePropagation();
-    window.dispatchEvent(new CustomEvent('manjaz:open-impact', { detail: { id: button.dataset.impactFor } }));
-  }, true);
-
   const state = {
     user: null,
     role: 'guest',
@@ -1183,7 +1173,6 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
           <small>التاريخ: ${escapeHTML(work.achievement_date || '—')}</small>
           ${sectionId === 'distance-learning' ? '<small>' + escapeHTML(work.description || '') + '</small>' + (work.pdf_url ? '<div class="section-card-actions"><a class="outline" href="' + escapeHTML(work.pdf_url) + '" target="_blank" rel="noopener">فتح ملف PDF</a></div>' : '') : ''}
           ${canManage ? `<div class="section-card-actions"><button type="button" data-section-open="${escapeHTML(work.id)}">التفاصيل</button></div>` : ''}
-          ${state.user?.id && (state.role === 'admin' || String(work.created_by || '') === String(state.user.id)) ? `<button type="button" class="impact-card-action" data-impact-for="${escapeHTML(work.id)}">قياس أثر البرنامج</button>` : ''}
         </article>`;
       }).join('');
     });
@@ -1280,8 +1269,6 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
                   : ''
               }
             </small>
-
-            ${state.user?.id && (state.role === 'admin' || String(work.created_by || '') === String(state.user.id)) ? `<button type="button" class="impact-card-action" data-impact-for="${escapeHTML(work.id)}">قياس أثر البرنامج</button>` : ''}
 
             ${
               state.user?.id && String(work.created_by || '') === String(state.user.id) && work.status === 'needs_edit'
