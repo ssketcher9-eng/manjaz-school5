@@ -1464,6 +1464,8 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
   actionResearchPanel.id = 'actionResearchFields'; actionResearchPanel.className = 'media-upload-section'; actionResearchPanel.hidden = true;
   actionResearchPanel.innerHTML = '<h3>بيانات البحث الإجرائي</h3><label>عنوان البحث *<input id="actionResearchTitle" type="text" maxlength="250" placeholder="أدخلي عنوان البحث"></label><label>ملف PDF *<input id="actionResearchPdf" type="file" accept="application/pdf,.pdf"></label><small>ملف PDF واحد، والتاريخ يُسجل تلقائيًا بتاريخ الحفظ.</small>';
   const researchForm = $('#achievementForm');
+  // يعتمد هذا النموذج على تحقق يدوي داخل معالج الإرسال لكل وضع، حتى لا تمنع الحقول المخفية إرسال النموذج.
+  if (researchForm) researchForm.noValidate = true;
   const researchStandardElements = researchForm ? [...researchForm.children].filter(el => el.id !== 'distanceLearningFields' && el.id !== 'actionResearchFields' && el.type !== 'submit' && !el.matches('button[type="submit"]')) : [];
   const researchRequiredStates = new Map();
   const researchPanelRequiredStates = new Map();
