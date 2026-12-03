@@ -1372,7 +1372,7 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
     $('#owner').value = work.submitter_name || '';
     $('#description').value = work.description || '';
     $('#goal').value = work.goal || '';
-    $('#impact').value = work.impact || '';
+    $('#achievementImpact').value = work.impact || '';
     $('#audience').value = work.audience || '';
     $('#entity').value = work.entity || '';
     $('#achievementSection').value = work.department || 'works';
@@ -1396,7 +1396,7 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
     $('#owner').value = work.submitter_name || '';
     $('#description').value = work.description || '';
     $('#goal').value = work.goal || '';
-    $('#impact').value = work.impact || '';
+    $('#achievementImpact').value = work.impact || '';
     $('#audience').value = work.audience || '';
     $('#entity').value = work.entity || '';
     $('#achievementSection').value = work.department || 'works';
@@ -1464,7 +1464,7 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
       const owner = $('#owner')?.value.trim() || state.profile?.full_name || state.user?.email || '';
       const description = $('#description')?.value.trim();
       const goal = $('#goal')?.value.trim() || '';
-      const impact = $('#impact')?.value.trim() || '';
+      const impact = $('#achievementImpact')?.value.trim() || '';
       const audience = $('#audience')?.value.trim() || '';
       const entity = $('#entity')?.value.trim() || '';
       const sectionId = state.targetSection || $('#achievementSection')?.value || 'works';
@@ -1917,7 +1917,7 @@ $('#allWorks')?.addEventListener(
       const work=state.works.find(item=>String(item.id)===button.dataset.adminEdit); if(!work)return;
       $('#title').value=work.title||''; $('#category').value=work.category||''; $('#date').value=work.achievement_date||'';
       $('#owner').value=work.submitter_name||''; $('#description').value=work.description||''; $('#goal').value=work.goal||'';
-      $('#impact').value=work.impact||''; $('#audience').value=work.audience||''; $('#entity').value=work.entity||'';
+      $('#achievementImpact').value=work.impact||''; $('#audience').value=work.audience||''; $('#entity').value=work.entity||'';
       $('#achievementSection').value=work.department||'works'; state.targetSection=work.department||'works';
       setAchievementFormMode(null); editingAchievementId=null; goToPage('add');
     }));
