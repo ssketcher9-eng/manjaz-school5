@@ -1417,8 +1417,13 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
   const standardRequired = new Map();
   function setDistanceLearningMode(enabled) {
     if (!achievementFormElement) return;
-    standardFormElements.forEach(el => { el.hidden = enabled; });
+    standardFormElements.forEach(el => {
+      el.hidden = enabled;
+      el.style.display = enabled ? 'none' : '';
+      el.setAttribute('aria-hidden', enabled ? 'true' : 'false');
+    });
     distanceLearningPanel.hidden = !enabled;
+    distanceLearningPanel.style.display = enabled ? 'block' : 'none';
     ['title','category','description','coverImage'].forEach(id => {
       const field = document.getElementById(id);
       if (!field) return;
