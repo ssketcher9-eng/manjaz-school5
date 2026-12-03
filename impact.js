@@ -12,7 +12,7 @@ let user=null,admin=false,works=[],rows=[],filter='all',editing=null,impactView=
 const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,score=a=>mean(qs.map(q=>+((a.ratings||{})[q[0]])).filter(v=>v>=1&&v<=5));
 const stat=s=>({in_progress:'مسودة',completed:'بانتظار الاعتماد',approved:'معتمد'}[s]||s),sc=s=>({in_progress:'draft',completed:'submitted',approved:'approved'}[s]||'draft');
 async function load(){
- const [w,a]=await Promise.all([db.from('achievements').select('id,title,category,achievement_date,submitter_name,audience,description,goal,impact,entity,department,created_by').order('created_at',{ascending:false}),db.from('achievement_impact_assessments').select('*').order('updated_at',{ascending:false})]);
+ const [w,a]=await Promise.all([db.from('achievements').select('*').order('created_at',{ascending:false}),db.from('achievement_impact_assessments').select('*').order('updated_at',{ascending:false})]);
  if(w.error)console.error(w.error);if(a.error){root.innerHTML='<p class="impact-empty">تعذر تحميل استمارات قياس الأثر. تحققي من تحديث قاعدة البيانات.</p>';console.error(a.error);return;}
  works=w.data||[];rows=a.data||[];
 }
