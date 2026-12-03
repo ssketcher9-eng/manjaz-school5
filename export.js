@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 const BASE='https://ssketcher9-eng.github.io/manjaz-school5/';
-const SUPABASE_URL='https://jwsvfrqjmklanrcwvyir.supabase.co';
+const SUPABASE_URL='https://jwsvfrqjmklanrcwviyr.supabase.co';
 const SUPABASE_KEY='sb_publishable_SJ4ZYyJa0oCnPygbUPTiHw_-MXnOANX';
 const names={works:'منجزات نوعية مستدامة',lessons:'تعليم متميز وتعلم فاعل',guidance:'رعاية وتوجيه طلابي متميز',awards:'نشاط طلابي متميز',partners:'شراكة مجتمعية فاعلة',reports:'نواتج التعلم نحو التميز والإتقان',identity:'هوية وطنية راسخة',family:'تواصل أسري فعال','intellectual-awareness':'الوعي الفكري',workshops:'ورش تدريبية تطويرية'};
 const cats={'منجز':'works','تدريس':'lessons','توجيه طلابي':'guidance','نشاط طلابي':'awards','شراكة':'partners','نواتج تعلم':'reports','قيم':'identity','أولياء الأمور':'family','وعي فكري':'intellectual-awareness','ورش':'workshops','ورشة تدريبية':'workshops'};
@@ -9,7 +9,7 @@ const cssButton='.manjaz-export-btn{display:inline-flex;align-items:center;justi
 const style=document.createElement('style');style.textContent=cssButton;document.head.appendChild(style);
 const loadScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s);});
 let clientPromise;
-async function db(){if(!clientPromise)clientPromise=(async()=>{if(!window.supabase?.createClient)await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js');return window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);})();return clientPromise;}
+async function db(){if(!clientPromise)clientPromise=(async()=>{for(let i=0;i<100&&!window.manjazSupabase;i++)await new Promise(r=>setTimeout(r,100));if(!window.manjazSupabase)throw Error('تعذر الاتصال بقاعدة بيانات منجز. حدّثي الصفحة وحاولي مجددًا.');return window.manjazSupabase;})();return clientPromise;}
 async function qr(url){if(!window.QRCode)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js');const h=document.createElement('div');h.style.cssText='position:fixed;left:-10000px;top:0;width:160px;height:160px';document.body.appendChild(h);new QRCode(h,{text:url,width:160,height:160,colorDark:'#102d40',colorLight:'#fff',correctLevel:QRCode.CorrectLevel.H});await new Promise(r=>setTimeout(r,80));const data=h.querySelector('canvas')?.toDataURL('image/png')||h.querySelector('img')?.src||'';h.remove();if(!data)throw Error('تعذر إنشاء رمز QR');return data;}
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const val=v=>String(v??'').trim()||'—';
