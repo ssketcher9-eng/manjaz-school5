@@ -12,6 +12,16 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
 
   window.manjazSupabase = supabase;
 
+  // زر قياس الأثر له أولوية على حدث فتح بطاقة المنجز.
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-impact-for]');
+    if (!button) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    window.dispatchEvent(new CustomEvent('manjaz:open-impact', { detail: { id: button.dataset.impactFor } }));
+  }, true);
+
   const state = {
     user: null,
     role: 'guest',
