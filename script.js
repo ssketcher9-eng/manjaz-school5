@@ -1109,7 +1109,12 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
           if (!file.file_path) continue;
           if (file.mime_type === 'application/pdf' && !pdfByWork.has(String(file.achievement_id))) {
             const { data: pdfData } = await supabase.storage.from('achievement-files').getPublicUrl(file.file_path);
-            if (pdfData?.publicUrl) pdfByWork.set(String(file.achievement_id), pdfData.publicUrl);
+            let pdfUrl = pdfData?.publicUrl || '';
+            if (!pdfUrl) {
+              const { data: signedPdf, error: signedPdfError } = await supabase.storage.from('achievement-files').createSignedUrl(file.file_path, 3600);
+              if (!signedPdfError) pdfUrl = signedPdf?.signedUrl || '';
+            }
+            if (pdfUrl) pdfByWork.set(String(file.achievement_id), pdfUrl);
             continue;
           }
           if (!file.mime_type || !file.mime_type.startsWith('image/')) continue;
