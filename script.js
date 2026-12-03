@@ -1465,7 +1465,26 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
   actionResearchPanel.innerHTML = '<h3>بيانات البحث الإجرائي</h3><label>عنوان البحث *<input id="actionResearchTitle" type="text" maxlength="250" placeholder="أدخلي عنوان البحث"></label><label>ملف PDF *<input id="actionResearchPdf" type="file" accept="application/pdf,.pdf"></label><small>ملف PDF واحد، والتاريخ يُسجل تلقائيًا بتاريخ الحفظ.</small>';
   const researchForm = $('#achievementForm');
   const researchStandardElements = researchForm ? [...researchForm.children].filter(el => el.id !== 'distanceLearningFields' && el.id !== 'actionResearchFields' && el.type !== 'submit' && !el.matches('button[type="submit"]')) : [];
-  function setActionResearchMode(enabled) { if (!researchForm) return; researchStandardElements.forEach(el => { el.hidden = enabled; el.style.display = enabled ? 'none' : ''; el.setAttribute('aria-hidden', enabled ? 'true' : 'false'); }); actionResearchPanel.hidden = !enabled; actionResearchPanel.style.display = enabled ? 'block' : 'none'; if (enabled) { $('#actionResearchTitle').required = true; $('#actionResearchPdf').required = true; } }
+  const researchRequiredStates = new Map();
+  const researchPanelRequiredStates = new Map();
+  function setActionResearchMode(enabled) {
+    if (!researchForm) return;
+    researchStandardElements.forEach(el => {
+      el.hidden = enabled;
+      el.style.display = enabled ? 'none' : '';
+      el.setAttribute('aria-hidden', enabled ? 'true' : 'false');
+      el.querySelectorAll?.('input, select, textarea').forEach(field => {
+        if (!researchRequiredStates.has(field)) researchRequiredStates.set(field, field.required);
+        field.required = enabled ? false : researchRequiredStates.get(field);
+      });
+    });
+    actionResearchPanel.querySelectorAll('input, select, textarea').forEach(field => {
+      if (!researchPanelRequiredStates.has(field)) researchPanelRequiredStates.set(field, field.required);
+      field.required = enabled ? true : false;
+    });
+    actionResearchPanel.hidden = !enabled;
+    actionResearchPanel.style.display = enabled ? 'block' : 'none';
+  }
   if (researchForm) researchForm.insertBefore(actionResearchPanel, researchForm.querySelector('button[type="submit"]') || null);
 
   const mediaInputs = $('#mediaInputs');
