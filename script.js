@@ -1167,7 +1167,7 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
       container.innerHTML = items.map(work => {
         const canManage = state.role === 'admin';
         return `<article class="card section-achievement-card" data-section-work-id="${escapeHTML(work.id)}" role="button" tabindex="0">
-          ${(work.cover_image_url || work.image_url) ? `<div class="card-image-wrap"><img class="card-image" src="${escapeHTML(work.cover_image_url || work.image_url)}" alt="${escapeHTML(work.title || 'صورة المنجز')}" loading="lazy" onerror="this.closest('.card-image-wrap')?.remove()"></div>` : '<div class="section-card-placeholder">منجز</div>'}
+          ${sectionId === 'distance-learning' ? '<div class="section-card-placeholder distance-learning-cover"><span>التعليم عن بُعد</span><small>الثانوية الخامسة بمكة المكرمة</small></div>' : ((work.cover_image_url || work.image_url) ? `<div class="card-image-wrap"><img class="card-image" src="${escapeHTML(work.cover_image_url || work.image_url)}" alt="${escapeHTML(work.title || 'صورة المنجز')}" loading="lazy" onerror="this.closest('.card-image-wrap')?.remove()"></div>` : '<div class="section-card-placeholder">منجز</div>')}
           <div class="card-labels"><span class="tag">${escapeHTML(work.category || category)}</span><span class="status-badge ${statusClass(work.status)}">${escapeHTML(statusLabel(work.status))}</span></div>
           <h3>${escapeHTML(work.title || 'بدون عنوان')}</h3>
           <small>التاريخ: ${escapeHTML(work.achievement_date || '—')}</small>
