@@ -1169,7 +1169,7 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
         return `<article class="card section-achievement-card" data-section-work-id="${escapeHTML(work.id)}" role="button" tabindex="0">
           ${sectionId === 'distance-learning' ? '<div class="section-card-placeholder distance-learning-cover"><span>التعليم عن بُعد</span><small>الثانوية الخامسة بمكة المكرمة</small></div>' : ((work.cover_image_url || work.image_url) ? `<div class="card-image-wrap"><img class="card-image" src="${escapeHTML(work.cover_image_url || work.image_url)}" alt="${escapeHTML(work.title || 'صورة المنجز')}" loading="lazy" onerror="this.closest('.card-image-wrap')?.remove()"></div>` : '<div class="section-card-placeholder">منجز</div>')}
           <div class="card-labels"><span class="tag">${escapeHTML(work.category || category)}</span><span class="status-badge ${statusClass(work.status)}">${escapeHTML(statusLabel(work.status))}</span></div>
-          <h3>${escapeHTML(work.title || 'بدون عنوان')}</h3>
+          ${sectionId === 'distance-learning' ? '<h3>ملف اليوم</h3>' : '<h3>' + escapeHTML(work.title || 'بدون عنوان') + '</h3>'}
           <small>التاريخ: ${escapeHTML(work.achievement_date || '—')}</small>
           ${sectionId === 'distance-learning' ? '<small>' + escapeHTML(work.description || '') + '</small>' + (work.pdf_url ? '<div class="section-card-actions"><a class="outline" href="' + escapeHTML(work.pdf_url) + '" target="_blank" rel="noopener">فتح ملف PDF</a></div>' : '') : ''}
           ${canManage ? `<div class="section-card-actions"><button type="button" data-section-open="${escapeHTML(work.id)}">التفاصيل</button></div>` : ''}
@@ -1487,7 +1487,7 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
         const saveButton = $('#achievementForm')?.querySelector('button[type="submit"]');
         if (saveButton) { saveButton.disabled = true; saveButton.textContent = 'جارٍ حفظ ملف التعليم عن بعد...'; }
         try {
-          const fileTitle = dlFile.name.replace(/\\.pdf$/i,'').trim() || 'ملف التعليم عن بعد';
+          const fileTitle = 'ملف التعليم عن بعد';
           const { data: record, error: recordError } = await supabase.from('achievements').insert({
             title: fileTitle, category: 'التعليم عن بعد', achievement_date: dlDate,
             submitter_name: owner, description: 'اليوم: ' + dlDay, goal: 'اليوم: ' + dlDay,
