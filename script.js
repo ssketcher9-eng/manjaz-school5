@@ -339,8 +339,8 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
     const categoryInput = $('#category');
     if (categoryInput) categoryInput.value = category;
     if (sectionInput) sectionInput.value = sectionId || categoryToSection(category) || 'works';
-    setDistanceLearningMode(sectionId === 'distance-learning');
     setActionResearchMode(sectionId === 'action-research');
+    setDistanceLearningMode(sectionId === 'distance-learning');
     goToPage('add');
   });
 
