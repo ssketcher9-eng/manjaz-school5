@@ -1528,8 +1528,6 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
       if (sectionId === 'action-research') {
         const researchTitle = $('#actionResearchTitle')?.value.trim() || '';
         const researchPdf = $('#actionResearchPdf')?.files?.[0] || null;
-        const now = new Date();
-        const researchDate = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
         if (!researchTitle || !researchPdf) { alert('أدخلي عنوان البحث وأرفقي ملف PDF.'); return; }
         if (researchPdf.type !== 'application/pdf' && !researchPdf.name.toLowerCase().endsWith('.pdf')) { alert('يُسمح بملفات PDF فقط.'); return; }
         if (researchPdf.size > 10 * 1024 * 1024) { alert('حجم ملف PDF يتجاوز 10 ميجابايت.'); return; }
@@ -1538,8 +1536,7 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
         if (saveButton) { saveButton.disabled = true; saveButton.textContent = 'جارٍ حفظ البحث...'; }
         try {
           const { data: record, error: recordError } = await supabase.from('achievements').insert({
-            title: researchTitle, category: 'بحوث إجرائية', achievement_date: researchDate,
-            submitter_name: owner, description: '', department: 'action-research',
+            title: researchTitle, category: 'بحوث إجرائية', department: 'action-research',
             created_by: state.user?.id ?? null, status: 'pending'
           }).select().single();
           if (recordError) throw recordError;
@@ -1556,7 +1553,7 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
           setActionResearchMode(false);
           await loadWorks();
           goToPage('action-research');
-          alert('تم حفظ البحث الإجرائي، وسُجل تاريخ اليوم تلقائيًا. البحث الآن قيد المراجعة.');
+          alert('تم حفظ البحث الإجرائي بالعنوان وملف PDF. البحث الآن قيد المراجعة.');
         } catch (error) {
           console.error(error);
           alert(error.message || 'تعذر حفظ البحث الإجرائي.');
