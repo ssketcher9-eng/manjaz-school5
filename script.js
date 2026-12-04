@@ -366,7 +366,14 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
   const homeSections = $('#homeSections');
 
   if (homeSections) {
-    homeSections.innerHTML = sections.map(s => `
+    homeSections.innerHTML = `
+      <article class="section-card">
+        <h2><span>▦</span>قياس أثر البرامج</h2>
+        <div class="section-actions">
+          <a class="outline" href="#impact">استعراض</a>
+        </div>
+      </article>
+    ` + sections.map(s => `
       <article class="section-card">
         <h2><span>${s[1]}</span>${s[0]}</h2>
         <div class="section-actions">
