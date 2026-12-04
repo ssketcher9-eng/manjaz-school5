@@ -12,7 +12,7 @@ const withTimeout=(promise,ms,label)=>Promise.race([promise,new Promise(resolve=
 async function load(){
  const [w,a]=await Promise.all([
   withTimeout(db.from('achievements').select('*').order('created_at',{ascending:false}),9000,'المنجزات'),
-  withTimeout(db.from('achievement_impact_assessments').select('*').order('updated_at',{ascending:false}),9000,'استمارات قياس الأثر')
+  withTimeout(db.from('achievement_impact_assessments').select(user?'*':'id,achievement_id,program_name,domain,executor_name,execution_date,beneficiary_count,target_group,ratings,challenges,improvement_suggestions,decision,status,average_score,created_at,updated_at').order('updated_at',{ascending:false}),9000,'استمارات قياس الأثر')
  ]);
  if(w.error)console.warn('Impact achievements load:',w.error);else works=w.data||[];
  if(a.error)console.warn('Impact assessments load:',a.error);else rows=a.data||[];
