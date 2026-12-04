@@ -1478,6 +1478,7 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
   const researchPanelRequiredStates = new Map();
   function setActionResearchMode(enabled) {
     if (!researchForm) return;
+    researchForm.classList.toggle('action-research-mode', Boolean(enabled));
     researchStandardElements.forEach(el => {
       el.hidden = enabled;
       el.style.display = enabled ? 'none' : '';
@@ -1495,6 +1496,17 @@ const SUPABASE_URL = 'https://jwsvfrqjmklanrcwviyr.supabase.co';const SUPABASE_P
     actionResearchPanel.style.display = enabled ? 'block' : 'none';
   }
   if (researchForm) researchForm.insertBefore(actionResearchPanel, researchForm.querySelector('button[type="submit"]') || null);
+  const actionResearchModeStyle = document.createElement('style');
+  actionResearchModeStyle.textContent = `
+    #achievementForm.action-research-mode > :not(#achievementSection):not(#actionResearchFields):not(button[type="submit"]) {
+      display: none !important;
+    }
+    #achievementForm.action-research-mode > #actionResearchFields {
+      display: block !important;
+    }
+  `;
+  document.head.appendChild(actionResearchModeStyle);
+
 
   const mediaInputs = $('#mediaInputs');
   $('#addMediaButton')?.addEventListener('click', () => {
